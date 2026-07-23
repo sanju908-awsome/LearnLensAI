@@ -1,0 +1,6 @@
+{
+  "name": "LearnLens AI",
+  "description": "An AI-powered personalized learning platform with interactive courses, smart flashcards, quiz generator, learning analytics, and AI tutor assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

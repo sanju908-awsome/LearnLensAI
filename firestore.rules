@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validations
+    function isValidNote(data) {
+      return data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 150
+        && data.content is string && data.content.size() <= 10000
+        && data.updatedAt is string;
+    }
+
+    function isValidDeck(data) {
+      return data.userId == request.auth.uid
+        && data.title is string && data.title.size() <= 150
+        && data.cards is list && data.cards.size() <= 500;
+    }
+
+    function isValidAttempt(data) {
+      return data.userId == request.auth.uid
+        && data.quizId is string && data.quizId.size() <= 128
+        && data.score is number;
+    }
+
+    function isValidChat(data) {
+      return data.userId == request.auth.uid
+        && (data.sender == 'user' || data.sender == 'ai')
+        && data.text is string && data.text.size() <= 5000;
+    }
+
+    function isValidAnalytics(data) {
+      return data.userId == request.auth.uid;
+    }
+
+    function isValidStreak(data) {
+      return data.userId == request.auth.uid
+        && data.count is number;
+    }
+
+    function isValidDiagnostic(data) {
+      return data.userId == request.auth.uid
+        && data.assignmentId is string
+        && data.overallScore is number;
+    }
+
+    // Default catch-all rule - Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Notes Collection
+    match /notes/{noteId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(noteId) && isValidNote(incoming());
+      allow update: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid && isValidNote(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && isValidId(noteId) && existing().userId == request.auth.uid;
+    }
+
+    // Flashcard Decks Collection
+    match /flashcardDecks/{deckId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(deckId) && isValidDeck(incoming());
+      allow update: if isSignedIn() && isValidId(deckId) && existing().userId == request.auth.uid && isValidDeck(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && isValidId(deckId) && existing().userId == request.auth.uid;
+    }
+
+    // Quiz Attempts Collection
+    match /quizAttempts/{attemptId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(attemptId) && isValidAttempt(incoming());
+      allow update, delete: if false;
+    }
+
+    // Chat Messages Collection
+    match /chatMessages/{chatId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(chatId) && isValidChat(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(chatId) && existing().userId == request.auth.uid;
+    }
+
+    // User Analytics Document
+    match /userAnalytics/{userId} {
+      allow read: if isSignedIn() && userId == request.auth.uid;
+      allow create, update: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidAnalytics(incoming());
+      allow delete: if false;
+    }
+
+    // Daily Streaks Document
+    match /dailyStreaks/{userId} {
+      allow read: if isSignedIn() && userId == request.auth.uid;
+      allow create, update: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidStreak(incoming());
+      allow delete: if false;
+    }
+
+    // User Public Profile
+    match /users/{userId}/public/profile {
+      allow get, list: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && incoming().uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Coding Diagnostics Collection
+    match /codingDiagnostics/{diagId} {
+      allow get: if isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(diagId) && isValidDiagnostic(incoming());
+      allow update: if isSignedIn() && isValidId(diagId) && existing().userId == request.auth.uid && isValidDiagnostic(incoming());
+      allow delete: if isSignedIn() && isValidId(diagId) && existing().userId == request.auth.uid;
+    }
+  }
+}

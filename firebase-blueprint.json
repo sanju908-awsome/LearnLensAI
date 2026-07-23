@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "User created study notes and AI summaries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string", "maxLength": 150 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "tags": { "type": "array" },
+        "updatedAt": { "type": "string" },
+        "sourceCourse": { "type": "string" }
+      },
+      "required": ["userId", "title", "content", "updatedAt"]
+    },
+    "FlashcardDeck": {
+      "title": "FlashcardDeck",
+      "description": "Flashcard decks for spaced repetition review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string", "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string" },
+        "cardCount": { "type": "number" },
+        "cards": { "type": "array" }
+      },
+      "required": ["userId", "title", "cards"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "User completed quiz results and attempts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "quizId": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "date": { "type": "string" }
+      },
+      "required": ["userId", "quizId", "score"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "AI Tutor session interaction message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "ai"] },
+        "text": { "type": "string", "maxLength": 5000 },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["userId", "sender", "text", "timestamp"]
+    },
+    "UserAnalytics": {
+      "title": "UserAnalytics",
+      "description": "User learning statistics and progress telemetry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "totalHoursStudied": { "type": "number" },
+        "coursesCompleted": { "type": "number" },
+        "quizzesTaken": { "type": "number" },
+        "cardsMastered": { "type": "number" },
+        "averageQuizScorePercent": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId"]
+    },
+    "DailyStreak": {
+      "title": "DailyStreak",
+      "description": "User active learning streak and history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "count": { "type": "number" },
+        "lastActiveDate": { "type": "string" }
+      },
+      "required": ["userId", "count", "lastActiveDate"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile details for user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid"]
+    },
+    "CodingDiagnostic": {
+      "title": "CodingDiagnostic",
+      "description": "Diagnostic result generated from AI proctored coding submission",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "assignmentId": { "type": "string" },
+        "assignmentTitle": { "type": "string" },
+        "overallScore": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "attemptsCount": { "type": "number" },
+        "hintsUsedCount": { "type": "number" },
+        "completedAt": { "type": "string" },
+        "strongAreas": { "type": "array" },
+        "weakAreas": { "type": "array" },
+        "revisionRoadmap": { "type": "array" },
+        "recommendedVideos": { "type": "array" },
+        "aiSummary": { "type": "string" }
+      },
+      "required": ["userId", "assignmentId", "overallScore"]
+    }
+  },
+  "firestore": {
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User notes collection"
+    },
+    "/flashcardDecks/{deckId}": {
+      "schema": { "$ref": "#/entities/FlashcardDeck" },
+      "description": "User flashcard decks collection"
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Quiz attempts history"
+    },
+    "/chatMessages/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "AI Tutor user chat messages"
+    },
+    "/userAnalytics/{userId}": {
+      "schema": { "$ref": "#/entities/UserAnalytics" },
+      "description": "User analytics document keyed by userId"
+    },
+    "/dailyStreaks/{userId}": {
+      "schema": { "$ref": "#/entities/DailyStreak" },
+      "description": "User streak document keyed by userId"
+    },
+    "/users/{userId}/public/profile": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User public profile document"
+    },
+    "/codingDiagnostics/{diagId}": {
+      "schema": { "$ref": "#/entities/CodingDiagnostic" },
+      "description": "User AI coding diagnostic evaluation results"
+    }
+  }
+}
